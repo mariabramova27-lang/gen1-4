@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мягкая математика — Генератор рабочих листов</title>
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            background: #f0f7f5;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app {
+            max-width: 1100px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 20px 60px rgba(42, 183, 169, 0.25);
+            padding: 28px 32px 40px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #2AB7A9;
+        }
+        /* ===== РЕКЛАМНЫЙ ФОН (НЕ МЕШАЕТ) ===== */
+        .app::before {
+            content: "✨ ПОДГОТОВКА К ОГЭ • ЕГЭ • ОЛИМПИАДАМ ✨ 1–4 классы • Мягкая математика";
+            position: absolute;
+            bottom: 12px;
+            right: -60px;
+            font-size: 80px;
+            font-weight: 900;
+            color: rgba(42, 183, 169, 0.06);
+            white-space: nowrap;
+            transform: rotate(-8deg);
+            pointer-events: none;
+            letter-spacing: 6px;
+            width: 200%;
+            z-index: 0;
+        }
+        .app::after {
+            content: "✏️ Мария Абрамова • vk.com/smartskillsmaria";
+            position: absolute;
+            top: 30px;
+            right: 20px;
+            font-size: 18px;
+            color: rgba(42, 183, 169, 0.10);
+            font-weight: 700;
+            pointer-events: none;
+            transform: rotate(2deg);
+            z-index: 0;
+            text-align: right;
+            line-height: 1.3;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 2;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-icon {
+            font-size: 40px;
+            line-height: 1;
+        }
+        .logo-text {
+            font-size: 26px;
+            font-weight: 800;
+            color: #1e3a3a;
+            letter-spacing: -0.5px;
+        }
+        .logo-text span {
+            color: #2AB7A9;
+        }
+        .logo-sub {
+            font-size: 14px;
+            font-weight: 600;
+            color: #5b7a7a;
+            margin-top: -2px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            align-items: center;
+            background: #f6fbfa;
+            padding: 10px 18px;
+            border-radius: 60px;
+            border: 2px dashed #2AB7A9;
+        }
+        .controls label {
+            font-weight: 700;
+            font-size: 15px;
+            color: #1e3a3a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .controls select, .controls button {
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 40px;
+            border: 2px solid #d0e6e2;
+            background: white;
+            color: #1e3a3a;
+            cursor: pointer;
+            transition: 0.2s;
+            outline: none;
+        }
+        .controls select:hover, .controls button:hover {
+            border-color: #2AB7A9;
+            box-shadow: 0 0 0 3px rgba(42, 183, 169, 0.15);
+        }
+        .btn-generate {
+            background: #2AB7A9 !important;
+            color: white !important;
+            border-color: #2AB7A9 !important;
+            padding: 7px 28px !important;
+        }
+        .btn-generate:hover {
+            background: #1f9f92 !important;
+            transform: scale(1.02);
+        }
+        .btn-download {
+            background: #f4a261 !important;
+            color: white !important;
+            border-color: #f4a261 !important;
+            padding: 7px 22px !important;
+        }
+        .btn-download:hover {
+            background: #e08f4a !important;
+        }
+
+        /* ===== РАБОЧИЙ ЛИСТ ===== */
+        .worksheet {
+            background: #fcfefe;
+            border-radius: 28px;
+            padding: 28px 30px 35px;
+            border: 2px solid #e6f2f0;
+            position: relative;
+            z-index: 2;
+            box-shadow: inset 0 0 0 1px rgba(42, 183, 169, 0.08);
+            margin-top: 6px;
+        }
+        .worksheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            border-bottom: 3px solid #2AB7A9;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .worksheet-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e3a3a;
+        }
+        .worksheet-title small {
+            font-weight: 400;
+            font-size: 16px;
+            color: #5b7a7a;
+            display: block;
+        }
+        .worksheet-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            font-size: 15px;
+            color: #2d4a4a;
+        }
+        .worksheet-meta span {
+            background: #f0f7f5;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+        .worksheet-meta input {
+            border: none;
+            background: transparent;
+            border-bottom: 2px dashed #b0ccc8;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e3a3a;
+            width: 140px;
+            outline: none;
+            font-family: inherit;
+        }
+        .worksheet-meta input:focus {
+            border-bottom-color: #2AB7A9;
+        }
+
+        /* ===== СЕТКА ЗАДАНИЙ ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 28px;
+            margin: 12px 0 18px;
+        }
+        @media (max-width: 650px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .block {
+            background: #f9fcfb;
+            border-radius: 18px;
+            padding: 14px 18px 16px;
+            border: 2px solid #e6f2f0;
+            transition: 0.15s;
+        }
+        .block:hover {
+            border-color: #b8dbd4;
+        }
+        .block-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2AB7A9;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .block-title .emoji {
+            font-size: 22px;
+        }
+        .block-example {
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 4px 0;
+            color: #1e3a3a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .block-example .num {
+            color: #2d4a4a;
+        }
+        .block-example input {
+            width: 60px;
+            padding: 4px 6px;
+            border: 2px solid #d0e6e2;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            font-family: inherit;
+            background: white;
+            outline: none;
+            transition: 0.15s;
+        }
+        .block-example input:focus {
+            border-color: #2AB7A9;
+            box-shadow: 0 0 0 3px rgba(42, 183, 169, 0.12);
+        }
+        .block-example input.correct {
+            border-color: #2AB7A9;
+            background: #eafff6;
+        }
+        .block-example input.wrong {
+            border-color: #e67e7e;
+            background: #fff0f0;
+        }
+        .check-mark {
+            font-size: 22px;
+            margin-left: 4px;
+            width: 28px;
+            text-align: center;
+        }
+
+        /* ===== ЗАДАЧА + СМЕКАЛКА ===== */
+        .task-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 28px;
+            margin: 8px 0 14px;
+        }
+        @media (max-width: 650px) {
+            .task-area { grid-template-columns: 1fr; }
+        }
+        .task-block {
+            background: #f9fcfb;
+            border-radius: 18px;
+            padding: 14px 18px 16px;
+            border: 2px solid #e6f2f0;
+        }
+        .task-block .block-title {
+            font-size: 16px;
+        }
+        .task-text {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #1e3a3a;
+            margin-bottom: 8px;
+            padding: 4px 6px;
+            background: #f0f7f5;
+            border-radius: 12px;
+        }
+        .task-answer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .task-answer label {
+            font-weight: 600;
+            color: #2d4a4a;
+        }
+        .task-answer input {
+            width: 100px;
+            padding: 5px 10px;
+            border: 2px solid #d0e6e2;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            background: white;
+            outline: none;
+            transition: 0.15s;
+        }
+        .task-answer input:focus {
+            border-color: #2AB7A9;
+            box-shadow: 0 0 0 3px rgba(42, 183, 169, 0.12);
+        }
+
+        /* ===== РЕФЛЕКСИЯ ===== */
+        .reflection {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 3px dashed #d0e6e2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 30px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .reflection-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #1e3a3a;
+            flex-wrap: wrap;
+        }
+        .reflection-item input {
+            border: none;
+            border-bottom: 2px dashed #b0ccc8;
+            width: 70px;
+            font-weight: 600;
+            font-size: 15px;
+            font-family: inherit;
+            background: transparent;
+            outline: none;
+            text-align: center;
+        }
+        .reflection-item input:focus {
+            border-bottom-color: #2AB7A9;
+        }
+        .emoji-row {
+            display: flex;
+            gap: 8px;
+            font-size: 32px;
+            cursor: pointer;
+        }
+        .emoji-row span {
+            transition: 0.15s;
+            opacity: 0.4;
+            filter: grayscale(1);
+            user-select: none;
+        }
+        .emoji-row span.active {
+            opacity: 1;
+            filter: grayscale(0);
+            transform: scale(1.15);
+        }
+        .emoji-row span:hover {
+            transform: scale(1.3);
+            opacity: 0.8;
+        }
+        .goal-input {
+            flex: 1;
+            min-width: 160px;
+        }
+        .goal-input input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px dashed #b0ccc8;
+            font-size: 15px;
+            font-weight: 500;
+            font-family: inherit;
+            background: transparent;
+            outline: none;
+            padding: 4px 0;
+        }
+        .goal-input input:focus {
+            border-bottom-color: #2AB7A9;
+        }
+
+        /* ===== ФУТЕР ===== */
+        .footer {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            font-size: 14px;
+            color: #5b7a7a;
+            border-top: 2px solid #e6f2f0;
+            padding-top: 16px;
+            position: relative;
+            z-index: 2;
+        }
+        .footer a {
+            color: #2AB7A9;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .footer .brand {
+            font-weight: 800;
+            color: #1e3a3a;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 550px) {
+            .app { padding: 16px; }
+            .controls { padding: 8px 12px; }
+            .worksheet { padding: 16px; }
+            .logo-text { font-size: 20px; }
+            .worksheet-title { font-size: 20px; }
+            .block-example { font-size: 16px; }
+            .block-example input { width: 50px; font-size: 16px; }
+            .emoji-row { font-size: 26px; }
+            .app::before { font-size: 40px; right: -20px; bottom: 6px; }
+            .app::after { font-size: 12px; top: 12px; right: 10px; }
+        }
+        @media print {
+            .controls, .footer a, .btn-download, .app::before, .app::after { display: none; }
+            .app { box-shadow: none; border: 2px solid #ccc; }
+            .worksheet { border: none; }
+            body { background: white; padding: 10px; }
+            .block-example input { border: 2px solid #aaa; background: #f9f9f9; }
+            .task-answer input { border: 2px solid #aaa; background: #f9f9f9; }
+            .reflection-item input { border-bottom: 2px solid #aaa; }
+        }
+
+        /* Кнопка проверки */
+        .btn-check {
+            background: #6c5b7b !important;
+            border-color: #6c5b7b !important;
+            color: white !important;
+            padding: 6px 20px !important;
+            font-size: 14px !important;
+        }
+        .btn-check:hover {
+            background: #5a4a68 !important;
+        }
+        .result-badge {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2AB7A9;
+            margin-left: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app" id="app">
+    <!-- ШАПКА -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🧮</div>
+            <div>
+                <div class="logo-text"><span>Мягкая</span> математика</div>
+                <div class="logo-sub">✨ Умным быть круто!</div>
+            </div>
+        </div>
+        <div class="controls">
+            <label>📚 Класс
+                <select id="classSelect">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                </select>
+            </label>
+            <label>📊 Уровень
+                <select id="levelSelect">
+                    <option value="1">⭐ Старт</option>
+                    <option value="2" selected>🌟🌟 Уверенный</option>
+                    <option value="3">🌟🌟🌟 Мастер</option>
+                    <option value="4">🌟🌟🌟🌟 Чемпион</option>
+                </select>
+            </label>
+            <button class="btn-generate" id="generateBtn">🔄 Сгенерировать</button>
+            <button class="btn-download" id="downloadBtn">⬇️ Скачать PNG</button>
+            <button class="btn-check" id="checkBtn">✅ Проверить</button>
+        </div>
+    </div>
+
+    <!-- РАБОЧИЙ ЛИСТ -->
+    <div class="worksheet" id="worksheet">
+        <div class="worksheet-header">
+            <div class="worksheet-title">
+                🧠 Мозговая тренировка
+                <small id="levelLabel">4 класс • Уровень 2: Уверенный</small>
+            </div>
+            <div class="worksheet-meta">
+                <span>📅 <input type="text" placeholder="Дата" id="dateInput" value=""></span>
+                <span>👤 <input type="text" placeholder="Имя" id="nameInput" value=""></span>
+                <span>⏱️ <input type="text" placeholder="Время" id="timeInput" value="" style="width:90px;"></span>
+            </div>
+        </div>
+
+        <!-- СЕТКА АРИФМЕТИКИ -->
+        <div class="grid" id="gridContainer">
+            <!-- Заполняется JS -->
+        </div>
+
+        <!-- ЗАДАЧА + СМЕКАЛКА -->
+        <div class="task-area" id="taskArea">
+            <!-- Заполняется JS -->
+        </div>
+
+        <!-- РЕФЛЕКСИЯ -->
+        <div class="reflection">
+            <div class="reflection-item">
+                ❌ Ошибок: <input type="text" id="errorsInput" placeholder="0" style="width:50px;">
+            </div>
+            <div class="reflection-item">
+                📖 Почему ошибся? <input type="text" id="whyInput" placeholder="..." style="width:120px;">
+            </div>
+            <div class="reflection-item">
+                💡 Чему научила ошибка? <input type="text" id="learnInput" placeholder="..." style="width:140px;">
+            </div>
+            <div class="reflection-item">
+                🎨 Настроение:
+                <div class="emoji-row" id="emojiRow">
+                    <span data-emoji="😢">😢</span>
+                    <span data-emoji="😠">😠</span>
+                    <span data-emoji="😐">😐</span>
+                    <span data-emoji="😲">😲</span>
+                    <span data-emoji="😊">😊</span>
+                </div>
+            </div>
+            <div class="reflection-item goal-input">
+                🎯 Цель: <input type="text" id="goalInput" placeholder="Например: решить быстрее">
+            </div>
+        </div>
+    </div>
+
+    <!-- ФУТЕР -->
+    <div class="footer">
+        <span class="brand">🧮 Мягкая математика</span>
+        <span>
+            📚 Подготовка к <strong>ОГЭ • ЕГЭ • ОЛИМПИАДАМ</strong> (1–4 классы)
+        </span>
+        <span>
+            <a href="https://vk.com/smartskillsmaria" target="_blank">🌐 Подписывайся</a>
+            •
+            <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&tab=all" target="_blank">✉️ Мария Абрамова</a>
+        </span>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- БИБЛИОТЕКА ДЛЯ СКАЧИВАНИЯ PNG (html2canvas) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+</script>
+
+<script>
+    // ================================================================
+    //  БАЗА ДАННЫХ ПО ЗОЛОТАРЕВОЙ (1–4 КЛАССЫ)
+    // ================================================================
+    const DATA = {
+        1: {
+            levels: {
+                1: {
+                    label: 'Старт',
+                    arithmetic: {
+                        add: ['3+4','5+2','6+3','4+5','7+2','8+1'],
+                        sub: ['7–3','9–5','8–2','10–4','9–7','8–6'],
+                        mul: ['2×3','2×4','2×5','3×3','3×2','4×2'],
+                        div: ['6÷2','8÷2','10÷2','9÷3','6÷3','8÷4']
+                    },
+                    task: 'У Маши 5 яблок, а у Пети — на 3 больше. Сколько яблок у Пети?',
+                    taskAnswer: '8',
+                    riddle: 'Шёл Кондрат в Ленинград, а навстречу ему — 12 ребят. Сколько детей шло в Ленинград?',
+                    riddleAnswer: '1 (только Кондрат)'
+                },
+                2: {
+                    label: 'Уверенный',
+                    arithmetic: {
+                        add: ['8+7','9+6','12+5','14+6','7+8','11+9'],
+                        sub: ['15–7','17–9','20–6','18–9','14–8','16–7'],
+                        mul: ['3×4','3×5','4×4','4×5','5×3','5×4'],
+                        div: ['12÷3','15÷3','16÷4','20÷4','15÷5','20÷5']
+                    },
+                    task: 'В корзине 10 яблок и 6 груш. На сколько яблок больше, чем груш?',
+                    taskAnswer: '4',
+                    riddle: 'Тройка лошадей пробежала 15 км. Сколько км пробежала каждая лошадь?',
+                    riddleAnswer: '15'
+                },
+                3: {
+                    label: 'Мастер',
+                    arithmetic: {
+                        add: ['16+5','17+4','13+8','15+7','14+9','12+9'],
+                        sub: ['20–8','19–7','18–9','17–8','16–9','15–8'],
+                        mul: ['5×3','5×4','5×5','6×2','6×3','7×2'],
+                        div: ['15÷5','20÷5','25÷5','12÷6','18÷6','14÷7']
+                    },
+                    task: 'У Оли 7 конфет, у Кати — в 2 раза больше. Сколько конфет у Кати?',
+                    taskAnswer: '14',
+                    riddle: 'Что легче: 1 кг ваты или 1 кг железа?',
+                    riddleAnswer: 'Одинаково'
+                },
+                4: {
+                    label: 'Чемпион',
+                    arithmetic: {
+                        add: ['8+12','9+11','15+6','17+4','13+9','16+8'],
+                        sub: ['20–13','19–14','21–8','22–9','23–7','24–6'],
+                        mul: ['6×2','6×3','7×2','7×3','8×2','8×3'],
+                        div: ['12÷6','18÷6','14÷7','21÷7','16÷8','24÷8']
+                    },
+                    task: 'На одной полке 8 книг, на второй — в 2 раза меньше. Сколько книг на второй полке?',
+                    taskAnswer: '4',
+                    riddle: 'У отца шесть сыновей, каждый сын имеет сестру. Сколько детей в семье?',
+                    riddleAnswer: '7'
+                }
+            }
+        },
+        2: {
+            levels: {
+                1: {
+                    label: 'Старт',
+                    arithmetic: {
+                        add: ['23+15','34+26','45+18','56+27','38+42','47+36'],
+                        sub: ['38–15','52–26','67–34','83–27','75–38','94–46'],
+                        mul: ['3×4','3×5','3×6','4×4','4×5','5×3'],
+                        div: ['12÷3','15÷3','18÷3','16÷4','20÷4','15÷5']
+                    },
+                    task: 'В одной коробке 6 карандашей, в другой — в 3 раза больше. Сколько карандашей во второй коробке?',
+                    taskAnswer: '18',
+                    riddle: 'На руках 10 пальцев. Сколько пальцев на 8 руках?',
+                    riddleAnswer: '40'
+                },
+                2: {
+                    label: 'Уверенный',
+                    arithmetic: {
+                        add: ['45+38','56+27','67+28','78+15','89+12','94+23'],
+                        sub: ['83–45','72–36','91–47','84–29','93–58','76–39'],
+                        mul: ['4×6','4×7','5×5','5×6','6×6','6×7'],
+                        div: ['24÷4','28÷4','25÷5','30÷5','36÷6','42÷6']
+                    },
+                    task: 'В 3 коробках по 8 карандашей. Из одной взяли 5. Сколько осталось?',
+                    taskAnswer: '19',
+                    riddle: 'Как из трёх спичек, не ломая их, сделать четыре?',
+                    riddleAnswer: 'Сложить римскую IV'
+                },
+                3: {
+                    label: 'Мастер',
+                    arithmetic: {
+                        add: ['67+28','78+16','89+27','96+35','78+56','89+67'],
+                        sub: ['95–47','84–29','93–36','82–47','73–28','94–59'],
+                        mul: ['6×8','7×7','7×8','8×8','8×9','9×9'],
+                        div: ['48÷6','49÷7','56÷7','64÷8','72÷8','81÷9']
+                    },
+                    task: '24 конфеты разложили поровну в 4 коробки, потом добавили по 2. Сколько стало в каждой?',
+                    taskAnswer: '8',
+                    riddle: 'Как разделить 5 яблок между 5 детьми так, чтобы каждый получил по яблоку и одно осталось в корзине?',
+                    riddleAnswer: 'Последнему дать яблоко вместе с корзиной'
+                },
+                4: {
+                    label: 'Чемпион',
+                    arithmetic: {
+                        add: ['78+67','89+78','96+87','85+76','94+85','76+89'],
+                        sub: ['145–67','167–89','183–96','161–85','179–94','165–76'],
+                        mul: ['12×4','13×5','14×6','15×3','16×4','17×5'],
+                        div: ['48÷4','65÷5','84÷6','45÷3','64÷4','85÷5']
+                    },
+                    task: 'В двух пачках 56 тетрадей. В первой в 3 раза больше, чем во второй. Сколько в каждой?',
+                    taskAnswer: '14 и 42',
+                    riddle: 'Два отца и два сына разделили 3 апельсина, каждому по целому. Как?',
+                    riddleAnswer: 'Дед, отец, сын'
+                }
+            }
+        },
+        3: {
+            levels: {
+                1: {
+                    label: 'Старт',
+                    arithmetic: {
+                        add: ['234+156','345+278','456+189','567+234','678+145','789+123'],
+                        sub: ['400–156','500–278','600–345','700–234','800–456','900–378'],
+                        mul: ['23×4','34×5','45×6','56×4','67×3','78×5'],
+                        div: ['92÷4','170÷5','270÷6','224÷4','201÷3','390÷5']
+                    },
+                    task: 'Периметр квадрата 24 см. Чему равна его сторона?',
+                    taskAnswer: '6',
+                    riddle: 'Что имеет голову, но не имеет мозгов?',
+                    riddleAnswer: 'Лук, спичка'
+                },
+                2: {
+                    label: 'Уверенный',
+                    arithmetic: {
+                        add: ['456+278','567+345','678+456','789+234','890+167','987+123'],
+                        sub: ['734–456','912–567','1134–678','1023–789','1057–890','1110–987'],
+                        mul: ['56×4','67×5','78×6','89×4','90×3','100×5'],
+                        div: ['224÷4','335÷5','468÷6','356÷4','270÷3','500÷5']
+                    },
+                    task: 'Если 345+278=623, то чему равно 623–278?',
+                    taskAnswer: '345',
+                    riddle: 'Как отмерить ровно 1 литр воды, имея вёдра 3 и 5 литров?',
+                    riddleAnswer: 'Налить 3, перелить в 5, налить 3, долить до краёв — в 3 останется 1'
+                },
+                3: {
+                    label: 'Мастер',
+                    arithmetic: {
+                        add: ['567+389','678+456','789+567','890+678','901+789','812+678'],
+                        sub: ['956–389','1134–456','1356–567','1568–678','1690–789','1490–678'],
+                        mul: ['78×7','89×8','90×9','100×10','110×5','120×6'],
+                        div: ['546÷7','712÷8','810÷9','1000÷10','550÷5','720÷6']
+                    },
+                    task: 'Реши уравнение: 2×a+3=15. Найди a.',
+                    taskAnswer: '6',
+                    riddle: 'Среди 9 монет одна фальшивая — легче. Как найти за 2 взвешивания?',
+                    riddleAnswer: 'Разделить на 3 кучки по 3, взвесить две, потом из лёгкой взвесить 2'
+                },
+                4: {
+                    label: 'Чемпион',
+                    arithmetic: {
+                        add: ['789+678','890+789','901+890','812+901','723+812','634+723'],
+                        sub: ['1467–678','1679–789','1791–890','1713–901','1535–812','1357–723'],
+                        mul: ['120×7','130×8','140×9','150×10','160×11','170×12'],
+                        div: ['840÷7','1040÷8','1260÷9','1500÷10','1760÷11','2040÷12']
+                    },
+                    task: 'У прямоугольника длина 12 см, ширина 5 см. Найдите периметр и площадь.',
+                    taskAnswer: 'P=34, S=60',
+                    riddle: 'Как разрезать квадрат на 4 равные части двумя разрезами?',
+                    riddleAnswer: 'По диагоналям'
+                }
+            }
+        },
+        4: {
+            levels: {
+                1: {
+                    label: 'Старт',
+                    arithmetic: {
+                        add: ['2345+1678','3456+2789','4567+1890','5678+2345','6789+1456','7890+1234'],
+                        sub: ['4000–1678','5000–2789','6000–3456','7000–2345','8000–4567','9000–3789'],
+                        mul: ['234×4','345×5','456×6','567×4','678×3','789×5'],
+                        div: ['936÷4','1725÷5','2736÷6','2268÷4','2034÷3','3945÷5']
+                    },
+                    task: 'Скорость поезда 80 км/ч. Какое расстояние он проедет за 5 часов?',
+                    taskAnswer: '400',
+                    riddle: 'Сколько диагоналей у пятиугольника?',
+                    riddleAnswer: '5'
+                },
+                2: {
+                    label: 'Уверенный',
+                    arithmetic: {
+                        add: ['4567+2789','5678+3456','6789+4567','7890+2345','8901+1678','9012+2345'],
+                        sub: ['7356–2789','9134–3456','11356–4567','10235–2345','10579–1678','11357–2345'],
+                        mul: ['345×12','456×13','567×14','678×15','789×16','890×17'],
+                        div: ['4140÷12','5928÷13','7938÷14','10170÷15','12624÷16','15130÷17']
+                    },
+                    task: 'Автомобиль проехал 240 км за 4 часа. С какой скоростью он ехал?',
+                    taskAnswer: '60',
+                    riddle: 'Сколько квадратов в сетке 3×3?',
+                    riddleAnswer: '14'
+                },
+                3: {
+                    label: 'Мастер',
+                    arithmetic: {
+                        add: ['5678+3456+1234','6789+4567+2345','7890+5678+3456','8901+6789+4567','9012+7890+5678'],
+                        sub: ['10368–3456–1234','13701–4567–2345','17024–5678–3456','20257–6789–4567','22580–7890–5678'],
+                        mul: ['456×23','567×34','678×45','789×56','890×67'],
+                        div: ['10488÷23','19278÷34','30510÷45','44184÷56','59630÷67']
+                    },
+                    task: 'Купили 5 м ткани по 300 руб/м. Сколько заплатили?',
+                    taskAnswer: '1500',
+                    riddle: 'Сколько прямоугольников в сетке 2×3?',
+                    riddleAnswer: '18'
+                },
+                4: {
+                    label: 'Чемпион',
+                    arithmetic: {
+                        add: ['7890+6789+5678','8901+7890+6789','9012+8901+7890','8123+9012+8901','7234+8123+9012'],
+                        sub: ['20357–5678–6789','23580–6789–7890','25803–7890–8901','26036–8901–9012','24369–9012–8123'],
+                        mul: ['567×78','678×89','789×90','890×100','901×120'],
+                        div: ['44226÷78','60342÷89','71010÷90','89000÷100','108120÷120']
+                    },
+                    task: 'Найди значение: 25×4+100÷5–3×8+15',
+                    taskAnswer: '111',
+                    riddle: 'Сколько трёхзначных чисел с разными цифрами?',
+                    riddleAnswer: '648'
+                }
+            }
+        }
+    };
+
+    // ================================================================
+    //  ОСНОВНАЯ ЛОГИКА
+    // ================================================================
+    const classSelect = document.getElementById('classSelect');
+    const levelSelect = document.getElementById('levelSelect');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const checkBtn = document.getElementById('checkBtn');
+    const gridContainer = document.getElementById('gridContainer');
+    const taskArea = document.getElementById('taskArea');
+    const levelLabel = document.getElementById('levelLabel');
+    const emojiRow = document.getElementById('emojiRow');
+
+    function getData() {
+        const cls = classSelect.value;
+        const lvl = levelSelect.value;
+        return DATA[cls]?.levels[lvl] || DATA[4].levels[2];
+    }
+
+    function renderWorksheet() {
+        const data = getData();
+        const cls = classSelect.value;
+        const lvl = levelSelect.value;
+        const levelInfo = DATA[cls]?.levels[lvl];
+        if (!levelInfo) return;
+
+        levelLabel.textContent = `${cls} класс • Уровень ${lvl}: ${levelInfo.label}`;
+
+        // --- Арифметика ---
+        const ops = ['add','sub','mul','div'];
+        const titles = ['➕ Сложение','➖ Вычитание','✖️ Умножение','➗ Деление'];
+        const emojis = ['➕','➖','✖️','➗'];
+        let html = '';
+        for (let i = 0; i < 4; i++) {
+            const key = ops[i];
+            const examples = levelInfo.arithmetic[key] || [];
+            html += `<div class="block">
+                <div class="block-title"><span class="emoji">${emojis[i]}</span> ${titles[i]}</div>`;
+            for (let ex of examples) {
+                const parts = ex.split(/([+\-×÷])/);
+                const clean = parts.map(p => p.trim()).join(' ');
+                html += `<div class="block-example">
+                    <span class="num">${ex} =</span>
+                    <input type="text" class="answer-input" data-example="${ex}" placeholder="?">
+                    <span class="check-mark"></span>
+                </div>`;
+            }
+            html += `</div>`;
+        }
+        gridContainer.innerHTML = html;
+
+        // --- Задача + Смекалка ---
+        taskArea.innerHTML = `
+            <div class="task-block">
+                <div class="block-title">📝 Задача</div>
+                <div class="task-text">${levelInfo.task}</div>
+                <div class="task-answer">
+                    <label>Ответ:</label>
+                    <input type="text" id="taskAnswerInput" placeholder="...">
+                    <span class="check-mark" id="taskCheckMark"></span>
+                </div>
+            </div>
+            <div class="task-block">
+                <div class="block-title">💡 На смекалку</div>
+                <div class="task-text">${levelInfo.riddle}</div>
+                <div class="task-answer">
+                    <label>Ответ:</label>
+                    <input type="text" id="riddleAnswerInput" placeholder="...">
+                    <span class="check-mark" id="riddleCheckMark"></span>
+                </div>
+            </div>
+        `;
+    }
+
+    // ===== ПРОВЕРКА =====
+    function checkAll() {
+        const data = getData();
+        let correct = 0, total = 0;
+
+        // Проверка арифметики
+        const inputs = document.querySelectorAll('.answer-input');
+        inputs.forEach(inp => {
+            const ex = inp.dataset.example;
+            const userVal = inp.value.trim();
+            const mark = inp.parentElement.querySelector('.check-mark');
+            if (!mark) return;
+            total++;
+            let expected = '';
+            // Простейший калькулятор для проверки
+            try {
+                // Заменяем × на *, ÷ на /, — на -
+                let expr = ex.replace(/×/g,'*').replace(/÷/g,'/').replace(/–/g,'-');
+                expected = String(eval(expr));
+            } catch(e) { expected = ''; }
+            if (userVal === expected) {
+                mark.textContent = '✅';
+                inp.className = 'answer-input correct';
+                correct++;
+            } else {
+                mark.textContent = '❌';
+                inp.className = 'answer-input wrong';
+            }
+        });
+
+        // Проверка задачи
+        const taskInput = document.getElementById('taskAnswerInput');
+        const taskMark = document.getElementById('taskCheckMark');
+        if (taskInput && taskMark) {
+            total++;
+            if (taskInput.value.trim() === data.taskAnswer) {
+                taskMark.textContent = '✅';
+                correct++;
+            } else {
+                taskMark.textContent = '❌';
+            }
+        }
+
+        // Проверка смекалки (ответ может быть нестрогим)
+        const riddleInput = document.getElementById('riddleAnswerInput');
+        const riddleMark = document.getElementById('riddleCheckMark');
+        if (riddleInput && riddleMark) {
+            total++;
+            const user = riddleInput.value.trim().toLowerCase();
+            const expected = data.riddleAnswer.toLowerCase();
+            // Сравниваем вхождение ключевых слов
+            const keywords = expected.split(' ');
+            let ok = false;
+            for (let kw of keywords) {
+                if (kw.length > 2 && user.includes(kw)) { ok = true; break; }
+            }
+            if (ok || user === expected) {
+                riddleMark.textContent = '✅';
+                correct++;
+            } else {
+                riddleMark.textContent = '❌';
+            }
+        }
+
+        // Показываем результат
+        const badge = document.querySelector('.result-badge') || document.createElement('span');
+        badge.className = 'result-badge';
+        badge.textContent = `✅ ${correct}/${total}`;
+        const checkBtn = document.getElementById('checkBtn');
+        if (!document.querySelector('.result-badge')) {
+            checkBtn.parentNode.appendChild(badge);
+        }
+    }
+
+    // ===== ЭМОДЗИ =====
+    emojiRow.addEventListener('click', (e) => {
+        const span = e.target.closest('span');
+        if (!span) return;
+        emojiRow.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+        span.classList.add('active');
+    });
+
+    // ===== СКАЧИВАНИЕ PNG =====
+    function downloadPNG() {
+        const element = document.getElementById('worksheet');
+        html2canvas(element, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            allowTaint: false,
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'рабочий_лист_мягкая_математика.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+
+    // ===== СОБЫТИЯ =====
+    generateBtn.addEventListener('click', renderWorksheet);
+    downloadBtn.addEventListener('click', downloadPNG);
+    checkBtn.addEventListener('click', checkAll);
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    renderWorksheet();
+
+    // Добавляем дату по умолчанию
+    document.getElementById('dateInput').value = new Date().toLocaleDateString('ru-RU');
+</script>
+
+</body>
+</html>
